@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planner 2026 Completo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Quicksand:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body { box-sizing: border-box; }
+    
+    :root {
+      --cream: #FAF8F5;
+      --white: #FFFFFF;
+      --dark: #3D4F4F;
+      --gold: #B8956B;
+      --rose: #D4A5A5;
+    }
+    
+    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+    .font-quicksand { font-family: 'Quicksand', sans-serif; }
+    
+    .planner-page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 15mm;
+      background: var(--cream);
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 32px rgba(61, 79, 79, 0.12);
+      position: relative;
+    }
+    
+    @media print {
+      .planner-page { box-shadow: none; margin: 0; page-break-after: always; }
+      .nav-sidebar, .nav-toggle, .print-btn { display: none !important; }
+      .main-content { margin-left: 0 !important; }
+    }
+    
+    @media screen and (max-width: 900px) {
+      .planner-page { width: 100%; min-height: auto; padding: 5mm; }
+    }
+    
+    .nav-sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 200px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--dark) 0%, #2D3B3B 100%);
+      color: var(--white);
+      padding: 15px;
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    
+    .nav-sidebar.collapsed { transform: translateX(-200px); }
+    
+    .nav-toggle {
+      position: fixed;
+      left: 200px;
+      top: 15px;
+      z-index: 101;
+      background: var(--gold);
+      color: var(--white);
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 0 6px 6px 0;
+      transition: left 0.3s ease;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+    }
+    
+    .nav-toggle.collapsed { left: 0; }
+    
+    .main-content {
+      margin-left: 200px;
+      padding: 15px;
+      background: #E8E4DF;
+      min-height: 100%;
+      transition: margin-left 0.3s ease;
+    }
+    
+    .main-content.expanded { margin-left: 0; }
+    
+    .nav-link {
+      display: block;
+      padding: 8px 12px;
+      color: var(--cream);
+      text-decoration: none;
+      border-radius: 5px;
+      margin-bottom: 3px;
+      font-size: 12px;
+      transition: all 0.2s ease;
+      font-family: 'Quicksand', sans-serif;
+    }
+    
+    .nav-link:hover, .nav-link.active {
+      background: var(--gold);
+      color: var(--white);
+    }
+    
+    .nav-section-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      margin: 15px 0 8px;
+      padding-left: 12px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+    }
+    
+    .checkbox-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(61, 79, 79, 0.08);
+    }
+    
+    .checkbox-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    
+    .line-input {
+      border: none;
+      border-bottom: 1px solid rgba(61, 79, 79, 0.2);
+      background: transparent;
+      width: 100%;
+      padding: 4px 0;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 12px;
+    }
+    
+    .line-input:focus { outline: none; border-bottom-color: var(--gold); }
+    
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+    }
+    
+    .calendar-cell {
+      aspect-ratio: 1;
+      padding: 3px;
+      border: 1px solid rgba(61, 79, 79, 0.12);
+      background: var(--white);
+      font-size: 10px;
+      position: relative;
+    }
+    
+    .calendar-cell.empty { background: transparent; border: none; }
+    
+    .calendar-header {
+      background: var(--dark);
+      color: var(--white);
+      font-weight: 500;
+      text-align: center;
+      padding: 5px;
+      font-size: 9px;
+    }
+    
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 15px;
+      position: relative;
+      display: inline-block;
+    }
+    
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 40px;
+      height: 2px;
+      background: var(--gold);
+    }
+    
+    .mini-calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+      font-size: 8px;
+    }
+    
+    .mini-calendar-cell {
+      text-align: center;
+      padding: 2px;
+      background: var(--white);
+    }
+    
+    .mini-calendar-header {
+      background: var(--dark);
+      color: var(--white);
+      font-weight: 500;
+    }
+    
+    .finance-row {
+      display: grid;
+      grid-template-columns: 1fr 80px 80px 100px;
+      gap: 5px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(61, 79, 79, 0.1);
+      font-size: 11px;
+    }
+    
+    .finance-header {
+      font-weight: 600;
+      color: var(--dark);
+      background: rgba(184, 149, 107, 0.1);
+      padding: 8px 5px;
+    }
+    
+    .habit-tracker {
+      display: grid;
+      grid-template-columns: 100px repeat(7, 1fr);
+      gap: 1px;
+      font-size: 9px;
+    }
+    
+    .habit-cell {
+      padding: 6px 3px;
+      text-align: center;
+      border: 1px solid rgba(61, 79, 79, 0.1);
+      background: var(--white);
+    }
+    
+    .habit-header {
+      background: var(--dark);
+      color: var(--white);
+      font-weight: 500;
+    }
+    
+    .weekly-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    
+    .day-column {
+      background: var(--white);
+      padding: 10px;
+      border-radius: 8px;
+      min-height: 200px;
+    }
+    
+    .day-header {
+      text-align: center;
+      padding: 8px;
+      background: var(--dark);
+      color: var(--white);
+      border-radius: 5px;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    
+    .time-slot {
+      display: flex;
+      gap: 5px;
+      padding: 4px 0;
+      border-bottom: 1px dotted rgba(61, 79, 79, 0.15);
+      font-size: 10px;
+    }
+    
+    .priority-box {
+      background: var(--white);
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--gold);
+    }
+    
+    .notes-area {
+      background: var(--white);
+      padding: 15px;
+      border-radius: 8px;
+      min-height: 100px;
+    }
+    
+    .notes-lines {
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 24px,
+        rgba(61, 79, 79, 0.1) 24px,
+        rgba(61, 79, 79, 0.1) 25px
+      );
+      min-height: 100px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-quicksand" style="background: #E8E4DF;"><!-- Navigation Sidebar -->
+  <nav class="nav-sidebar" id="navSidebar">
+   <div class="text-center mb-5">
+    <h1 class="font-cormorant text-xl font-bold" style="color: var(--gold);">Planner</h1>
+    <p class="text-2xl font-cormorant font-bold">2026</p>
+   </div>
+   <div class="nav-section-title">
+    Início
+   </div><a href="#capa" class="nav-link active" onclick="scrollToSection('capa')">📖 Capa</a> <a href="#dados" class="nav-link" onclick="scrollToSection('dados')">👤 Dados Pessoais</a> <a href="#anual" class="nav-link" onclick="scrollToSection('anual')">📅 Visão Anual</a> <a href="#metas" class="nav-link" onclick="scrollToSection('metas')">🎯 Metas do Ano</a> <a href="#financeiro" class="nav-link" onclick="scrollToSection('financeiro')">💰 Gestão Financeira</a>
+   <div class="nav-section-title">
+    Meses
+   </div><a href="#jan" class="nav-link" onclick="scrollToSection('jan')">Janeiro</a> <a href="#fev" class="nav-link" onclick="scrollToSection('fev')">Fevereiro</a> <a href="#mar" class="nav-link" onclick="scrollToSection('mar')">Março</a> <a href="#abr" class="nav-link" onclick="scrollToSection('abr')">Abril</a> <a href="#mai" class="nav-link" onclick="scrollToSection('mai')">Maio</a> <a href="#jun" class="nav-link" onclick="scrollToSection('jun')">Junho</a> <a href="#jul" class="nav-link" onclick="scrollToSection('jul')">Julho</a> <a href="#ago" class="nav-link" onclick="scrollToSection('ago')">Agosto</a> <a href="#set" class="nav-link" onclick="scrollToSection('set')">Setembro</a> <a href="#out" class="nav-link" onclick="scrollToSection('out')">Outubro</a> <a href="#nov" class="nav-link" onclick="scrollToSection('nov')">Novembro</a> <a href="#dez" class="nav-link" onclick="scrollToSection('dez')">Dezembro</a>
+   <div class="nav-section-title">
+    Extras
+   </div><a href="#habitos" class="nav-link" onclick="scrollToSection('habitos')">✅ Tracker de Hábitos</a> <a href="#notas" class="nav-link" onclick="scrollToSection('notas')">📝 Notas</a> <button onclick="window.print()" class="print-btn w-full mt-5 py-2 px-4 rounded-lg font-semibold" style="background: var(--gold); color: var(--white);"> 🖨️ Imprimir </button>
+  </nav><button class="nav-toggle" id="navToggle" onclick="toggleNav()">☰</button> <!-- Main Content -->
+  <main class="main-content" id="mainContent"><!-- CAPA -->
+   <div class="planner-page" id="capa">
+    <div class="h-full flex flex-col justify-center items-center text-center">
+     <div class="mb-8">
+      <svg width="80" height="80" viewbox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="38" stroke="#B8956B" stroke-width="2" /> <path d="M25 35 L40 20 L55 35 L55 55 L25 55 Z" stroke="#3D4F4F" stroke-width="2" fill="none" /> <rect x="35" y="42" width="10" height="13" stroke="#3D4F4F" stroke-width="2" fill="none" /> <circle cx="40" cy="30" r="3" fill="#B8956B" />
+      </svg>
+     </div>
+     <h1 class="font-cormorant text-7xl font-bold mb-4" style="color: var(--dark);" id="titleYear">2026</h1>
+     <p class="font-cormorant text-3xl mb-8" style="color: var(--gold);">Planner Pessoal</p>
+     <div class="w-32 h-0.5 mb-8" style="background: var(--gold);"></div>
+     <p class="font-quicksand text-lg tracking-widest uppercase" style="color: var(--dark);" id="userName">Seu Nome</p>
+     <div class="mt-16 text-sm" style="color: var(--dark); opacity: 0.6;">
+      <p>Organize • Planeje • Realize</p>
+     </div>
+    </div>
+   </div><!-- DADOS PESSOAIS -->
+   <div class="planner-page" id="dados">
+    <h2 class="section-title">Dados Pessoais</h2>
+    <div class="grid grid-cols-2 gap-8 mt-8">
+     <div class="space-y-4">
+      <div><label class="text-xs uppercase tracking-wider" style="color: var(--gold);">Nome Completo</label> <input type="text" class="line-input text-lg">
+      </div>
+      <div><label class="text-xs uppercase tracking-wider" style="color: var(--gold);">Data de Nascimento</label> <input type="text" class="line-input">
+      </div>
+      <div><label class="text-xs uppercase tracking-wider" style="color: var(--gold);">Endereço</label> <input type="text" class="line-input">
+      </div>
+      <div><label class="text-xs uppercase tracking-wider" style="color: var(--gold);">Cidade/Estado</label> <input type="text" class="line-input">
+      </div>
+     </div>
+     <div class="space-y-4">
+      <div><label class="text-xs uppercase tracking-wider" style="color: var(--gold);">Telefone</label> <input type="text" class="line-input">
+      </div>
+      <div><label class="text-xs uppercase tracking-wider" style="color: var(--gold);">E-mail</label> <input type="text" class="line-input">
+      </div>
+      <div><label class="text-xs uppercase tracking-wider" style="color: var(--gold);">Profissão</label> <input type="text" class="line-input">
+      </div>
+      <div><label class="text-xs uppercase tracking-wider" style="color: var(--gold);">Tipo Sanguíneo</label> <input type="text" class="line-input">
+      </div>
+     </div>
+    </div>
+    <div class="mt-8">
+     <h3 class="font-cormorant text-xl font-semibold mb-4" style="color: var(--dark);">Contatos de Emergência</h3>
+     <div class="grid grid-cols-2 gap-6">
+      <div class="p-4 rounded-lg" style="background: var(--white);">
+       <div class="space-y-3">
+        <div><label class="text-xs uppercase" style="color: var(--gold);">Nome</label> <input type="text" class="line-input">
+        </div>
+        <div><label class="text-xs uppercase" style="color: var(--gold);">Parentesco</label> <input type="text" class="line-input">
+        </div>
+        <div><label class="text-xs uppercase" style="color: var(--gold);">Telefone</label> <input type="text" class="line-input">
+        </div>
+       </div>
+      </div>
+      <div class="p-4 rounded-lg" style="background: var(--white);">
+       <div class="space-y-3">
+        <div><label class="text-xs uppercase" style="color: var(--gold);">Nome</label> <input type="text" class="line-input">
+        </div>
+        <div><label class="text-xs uppercase" style="color: var(--gold);">Parentesco</label> <input type="text" class="line-input">
+        </div>
+        <div><label class="text-xs uppercase" style="color: var(--gold);">Telefone</label> <input type="text" class="line-input">
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="mt-8">
+     <h3 class="font-cormorant text-xl font-semibold mb-4" style="color: var(--dark);">Informações Médicas</h3>
+     <div class="p-4 rounded-lg" style="background: var(--white);">
+      <div class="grid grid-cols-2 gap-4">
+       <div><label class="text-xs uppercase" style="color: var(--gold);">Alergias</label> <input type="text" class="line-input">
+       </div>
+       <div><label class="text-xs uppercase" style="color: var(--gold);">Medicamentos de Uso Contínuo</label> <input type="text" class="line-input">
+       </div>
+       <div><label class="text-xs uppercase" style="color: var(--gold);">Plano de Saúde</label> <input type="text" class="line-input">
+       </div>
+       <div><label class="text-xs uppercase" style="color: var(--gold);">Número do Plano</label> <input type="text" class="line-input">
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- VISÃO ANUAL -->
+   <div class="planner-page" id="anual">
+    <h2 class="section-title">Calendário 2026</h2>
+    <div class="grid grid-cols-4 gap-4 mt-6" id="yearCalendar"><!-- Calendários serão gerados via JavaScript -->
+    </div>
+    <div class="mt-6 p-4 rounded-lg" style="background: var(--white);">
+     <h3 class="font-cormorant text-lg font-semibold mb-3" style="color: var(--dark);">Feriados Nacionais 2026</h3>
+     <div class="grid grid-cols-3 gap-2 text-xs">
+      <div>
+       📅 01/01 - Confraternização Universal
+      </div>
+      <div>
+       📅 16/02 - Carnaval
+      </div>
+      <div>
+       📅 17/02 - Carnaval
+      </div>
+      <div>
+       📅 03/04 - Sexta-feira Santa
+      </div>
+      <div>
+       📅 05/04 - Páscoa
+      </div>
+      <div>
+       📅 21/04 - Tiradentes
+      </div>
+      <div>
+       📅 01/05 - Dia do Trabalho
+      </div>
+      <div>
+       📅 04/06 - Corpus Christi
+      </div>
+      <div>
+       📅 07/09 - Independência
+      </div>
+      <div>
+       📅 12/10 - N. Sra. Aparecida
+      </div>
+      <div>
+       📅 02/11 - Finados
+      </div>
+      <div>
+       📅 15/11 - Proclamação da República
+      </div>
+      <div>
+       📅 25/12 - Natal
+      </div>
+     </div>
+    </div>
+   </div><!-- METAS DO ANO -->
+   <div class="planner-page" id="metas">
+    <h2 class="section-title" id="goalsTitle">Metas para 2026</h2>
+    <div class="grid grid-cols-2 gap-6 mt-6">
+     <div class="p-4 rounded-lg" style="background: var(--white);">
+      <h3 class="font-cormorant text-lg font-semibold mb-3 flex items-center gap-2" style="color: var(--dark);"><span style="color: var(--gold);">💼</span> Profissional</h3>
+      <div class="space-y-2">
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 1">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 2">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 3">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 4">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 5">
+       </div>
+      </div>
+     </div>
+     <div class="p-4 rounded-lg" style="background: var(--white);">
+      <h3 class="font-cormorant text-lg font-semibold mb-3 flex items-center gap-2" style="color: var(--dark);"><span style="color: var(--gold);">❤️</span> Pessoal</h3>
+      <div class="space-y-2">
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 1">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 2">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 3">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 4">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 5">
+       </div>
+      </div>
+     </div>
+     <div class="p-4 rounded-lg" style="background: var(--white);">
+      <h3 class="font-cormorant text-lg font-semibold mb-3 flex items-center gap-2" style="color: var(--dark);"><span style="color: var(--gold);">💰</span> Financeiro</h3>
+      <div class="space-y-2">
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 1">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 2">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 3">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 4">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 5">
+       </div>
+      </div>
+     </div>
+     <div class="p-4 rounded-lg" style="background: var(--white);">
+      <h3 class="font-cormorant text-lg font-semibold mb-3 flex items-center gap-2" style="color: var(--dark);"><span style="color: var(--gold);">🏃</span> Saúde &amp; Bem-estar</h3>
+      <div class="space-y-2">
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 1">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 2">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 3">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 4">
+       </div>
+       <div class="checkbox-item">
+        <input type="checkbox"><input type="text" class="line-input" placeholder="Meta 5">
+       </div>
+      </div>
+     </div>
+     <div class="p-4 rounded-lg" style="background: var(--white);">
+      <h3 class="font-cormorant text-lg font-semibold mb-3 flex items-center gap-2"
